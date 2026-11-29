@@ -108,9 +108,6 @@ export function SiteNav() {
       <div className="mx-auto flex h-16 max-w-300 items-center gap-6 px-5">
         <a href="#top" className="flex shrink-0 items-center gap-2">
           <span className="text-[17px] font-semibold tracking-tight">Lenis</span>
-          <span className="rounded-md border border-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-            中文
-          </span>
         </a>
 
         <nav className="hidden flex-1 items-center gap-1 md:flex">

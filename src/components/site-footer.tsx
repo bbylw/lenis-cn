@@ -16,9 +16,6 @@ export function SiteFooter() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[17px] font-semibold tracking-tight">Lenis</span>
-              <span className="rounded-md border border-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                中文
-              </span>
             </div>
             <p className="mt-3 max-w-[34ch] text-[13px] leading-relaxed text-muted-foreground">
               一个轻量、稳健且高性能的平滑滚动库，由 darkroom.engineering 出品。
@@ -84,7 +81,7 @@ export function SiteFooter() {
 
         <div className="mt-10 border-t border-border pt-6">
           <p className="text-[12.5px] leading-relaxed text-muted-foreground">
-            本站是 Lenis 官方 README 的中文整理与演示，不是官方站点，内容以
+            本站是 Lenis 官方 README 的整理与演示，不是官方站点，内容以
             <a
               href="https://github.com/darkroomengineering/lenis"
               target="_blank"
