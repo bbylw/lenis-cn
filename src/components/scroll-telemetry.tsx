@@ -25,7 +25,7 @@ function readRow(lenis: Lenis, key: RowKey): string {
     case 'progress':
       return lenis.progress.toFixed(3)
     case 'direction':
-      return lenis.direction === 0 ? '静止' : lenis.direction === 1 ? '向上' : '向下'
+      return lenis.direction === 0 ? '静止' : lenis.direction === 1 ? '向下' : '向上'
     case 'limit':
       return `${Math.round(lenis.limit)}`
   }

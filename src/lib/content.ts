@@ -19,11 +19,11 @@ export const OPTION_CATEGORIES: { id: OptionCategory | 'all'; label: string }[] 
 export const OPTIONS: LenisOption[] = [
   {
     name: 'allowNestedScroll',
-    type: 'boolean',
+    type: "boolean | 'smooth'",
     default: 'false',
     category: 'interaction',
     description:
-      '自动允许嵌套的可滚动元素以原生方式滚动，是处理嵌套滚动最简单的方式。由于每次滚动事件都要检查 DOM 树，可能带来性能问题，若担心请改用 prevent 选项。',
+      "自动允许嵌套的可滚动元素以原生方式滚动，是处理嵌套滚动最简单的方式。传 'smooth' 时也会平滑滚动这些元素，每个元素拥有自己的 Lenis 实例。由于每次滚动事件都要检查 DOM 树，可能带来性能问题，若担心请改用 prevent 选项。",
     warn: true,
   },
   {
@@ -158,7 +158,7 @@ export const OPTIONS: LenisOption[] = [
     type: 'boolean',
     default: 'false',
     category: 'interaction',
-    description: '若为 true，Lenis 会在点击站内链接时停止惯性滚动。',
+    description: '若为 true，Lenis 会在点击站内链接时停止惯性滚动。其他方式的跳转请手动调用 reset()。',
   },
   {
     name: 'syncTouch',
@@ -220,8 +220,13 @@ export const PROPERTIES: ApiItem[] = [
   { name: 'animatedScroll', type: 'number', description: '当前滚动值' },
   { name: 'className', type: 'string (getter)', description: 'rootElement 的 className' },
   { name: 'dimensions', type: 'object', description: 'Dimensions 实例' },
-  { name: 'direction', type: 'number', description: '1 表示向上滚动，-1 表示向下滚动' },
+  { name: 'direction', type: 'number', description: '1 表示向下滚动，-1 表示向上滚动' },
   { name: 'isHorizontal', type: 'boolean (getter)', description: '实例是否为水平方向' },
+  {
+    name: 'isLocked',
+    type: 'boolean (getter)',
+    description: '手势是否被阻止，可能来自 lock() 或 scrollTo(target, { lock: true })',
+  },
   {
     name: 'isScrolling',
     type: 'boolean, string (getter)',
@@ -251,11 +256,23 @@ export const PROPERTIES: ApiItem[] = [
 export const METHODS: ApiItem[] = [
   { name: 'destroy()', type: 'void', description: '销毁实例并移除所有事件。' },
   {
+    name: 'lock() / unlock()',
+    type: 'void',
+    description:
+      '阻止 / 恢复滚轮与触摸手势。与 stop() 不同，页面仍可滚动：scrollTo 和原生滚动（键盘、滚动条）照常工作。',
+  },
+  {
     name: 'on(id, function)',
     type: 'void',
     description: 'id 可为任意实例事件，用于监听 scroll 或 virtual-scroll。',
   },
   { name: 'raf(time)', type: 'void', description: '必须每帧调用，供内部使用，time 以毫秒为单位。' },
+  {
+    name: 'reset()',
+    type: 'void',
+    description:
+      '在当前停留的位置停止滚动动画，并把 Lenis 同步到页面。在别的东西滚动页面之前调用它，例如客户端路由跳转时。',
+  },
   {
     name: 'resize()',
     type: 'void',
@@ -265,7 +282,7 @@ export const METHODS: ApiItem[] = [
     name: 'scrollTo(target, options)',
     type: 'void',
     description:
-      '滚动到目标位置。target 可为像素数值、CSS 选择器、关键字（top、left、start、bottom、right、end）或 DOM 元素。options 支持 offset、lerp、duration、easing、immediate、lock、force、onComplete、userData。',
+      '滚动到目标位置。target 可为像素数值、CSS 选择器、关键字（top、left、start、bottom、right、end）或 DOM 元素（HTML 或 SVG）。options 支持 offset、lerp、duration、easing、immediate、lock、force、onComplete、userData。lock 无法中断已经开始的原生触摸滚动（未启用 syncTouch 时），这时滚动会被取消且 onComplete 不会被调用。',
   },
   { name: 'start()', type: 'void', description: '恢复滚动。' },
   { name: 'stop()', type: 'void', description: '暂停滚动。' },
@@ -395,12 +412,12 @@ export const INSTALL_COMMANDS: { id: string; label: string; lang: 'bash' | 'html
     id: 'cdn',
     label: 'script 标签',
     lang: 'html',
-    code: `<script src="https://unpkg.com/lenis@1.3.26/dist/lenis.min.js"><\/script>`,
+    code: `<script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js"><\/script>`,
   },
 ]
 
-export const ZERO_CODE_SNIPPET = `<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.26/dist/lenis.css">
-<script src="https://unpkg.com/lenis@1.3.26/dist/lenis.min.js"><\/script>
+export const ZERO_CODE_SNIPPET = `<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.29/dist/lenis.css">
+<script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js"><\/script>
 <script>
   new Lenis({
     autoRaf: true,
@@ -414,7 +431,7 @@ export const ZERO_CODE_SNIPPET = `<link rel="stylesheet" href="https://unpkg.com
 
 export const RECOMMENDED_CSS_SNIPPET = `import 'lenis/dist/lenis.css'`
 
-export const RECOMMENDED_CSS_LINK = `<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.26/dist/lenis.css">`
+export const RECOMMENDED_CSS_LINK = `<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.29/dist/lenis.css">`
 
 export const BASIC_USAGE_SNIPPET = `import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
@@ -465,6 +482,10 @@ export const NESTED_PREVENT_JS_SNIPPET = `const lenis = new Lenis({
 
 export const NESTED_ALLOW_SNIPPET = `const lenis = new Lenis({
   allowNestedScroll: true,
+})`
+
+export const NESTED_ALLOW_SMOOTH_SNIPPET = `const lenis = new Lenis({
+  allowNestedScroll: 'smooth',
 })`
 
 export const ANCHOR_ENABLE_SNIPPET = `new Lenis({

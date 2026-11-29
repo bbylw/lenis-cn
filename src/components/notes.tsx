@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch'
 import {
   ANCHOR_ENABLE_SNIPPET,
   ANCHOR_OPTIONS_SNIPPET,
+  NESTED_ALLOW_SMOOTH_SNIPPET,
   NESTED_ALLOW_SNIPPET,
   NESTED_PREVENT_SNIPPET,
   PREVENT_ATTRIBUTES,
@@ -116,7 +117,7 @@ export function Notes() {
               <div>
                 <h3 className="text-[15px] font-semibold">嵌套滚动</h3>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
-                  处理嵌套可滚动元素最简单的方式是 allowNestedScroll，想更省性能就用 HTML 属性。
+                  处理嵌套可滚动元素最简单的方式是 allowNestedScroll：true 让它们原生滚动，'smooth' 连它们一起平滑；想更省性能就用 HTML 属性。
                 </p>
                 <div className="mt-4">
                   <NestedScrollDemo />
@@ -134,6 +135,15 @@ export function Notes() {
                 </ul>
                 <CodeBlock code={NESTED_PREVENT_SNIPPET} lang="html" label="嵌套元素" />
                 <CodeBlock code={NESTED_ALLOW_SNIPPET} lang="javascript" label="全局开启" />
+                <CodeBlock
+                  code={NESTED_ALLOW_SMOOTH_SNIPPET}
+                  lang="javascript"
+                  label="嵌套也平滑"
+                />
+                <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                  传 'smooth' 时，嵌套元素会在第一次滚动时被接管，沿用同一套配置与父级的 raf
+                  循环，滚到底后继续把滚动交给页面。带 data-lenis-prevent 的元素仍然保持原生滚动。
+                </p>
               </div>
             </div>
           </Panel>

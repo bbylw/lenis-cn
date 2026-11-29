@@ -88,7 +88,7 @@ import Lenis from 'lenis'
 使用 script 标签：
 
 ```html
-<script src="https://unpkg.com/lenis@1.3.26/dist/lenis.min.js"></script> 
+<script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js"></script> 
 ```
 
 
@@ -135,7 +135,7 @@ import 'lenis/dist/lenis.css'
 **或者通过 link 引入 CSS 文件：**
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.26/dist/lenis.css">
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.29/dist/lenis.css">
 ```
 
 **或者手动添加：**
@@ -168,8 +168,8 @@ gsap.ticker.lagSmoothing(0);
 一行代码，无需构建步骤 —— 直接放进你的 HTML：
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.26/dist/lenis.css">
-<script src="https://unpkg.com/lenis@1.3.26/dist/lenis.min.js"></script> 
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.29/dist/lenis.css">
+<script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js"></script> 
 <script>new Lenis({ autoRaf: true, autoToggle: true, anchors: true, allowNestedScroll: true, naiveDimensions: true, stopInertiaOnNavigate: true })</script>
 ```
 
@@ -186,7 +186,7 @@ gsap.ticker.lagSmoothing(0);
 
 | 选项                    | 类型                       | 默认值                                             | 说明                                                                                                                                                                                                                                                                              |
 |-------------------------|----------------------------|----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `allowNestedScroll`     | `boolean`                  | `false`                                            | 自动允许嵌套的可滚动元素以原生方式滚动。这是处理嵌套滚动最简单的方式。⚠️ 由于每次滚动事件都要检查 DOM 树，可能带来性能问题。如果担心这点，请改用 `prevent` 选项。                                                                                       |
+| `allowNestedScroll`     | `boolean, 'smooth'`        | `false`                                            | 自动允许嵌套的可滚动元素以原生方式滚动。这是处理嵌套滚动最简单的方式。传 `'smooth'` 时也会平滑滚动这些元素，每个元素拥有自己的 Lenis 实例（见[嵌套滚动](#嵌套滚动)）。⚠️ 由于每次滚动事件都要检查 DOM 树，可能带来性能问题。如果担心这点，请改用 `prevent` 选项。 |
 | `anchors`               | `boolean, ScrollToOptions` | `false`                                            | 点击时滚动到锚点链接。传 `true` 表示以默认选项启用锚点链接；传 `ScrollToOptions` 表示以给定选项启用锚点链接。                                                                                                                                                       |
 | `autoRaf`               | `boolean`                  | `false`                                            | 是否自动运行 `requestAnimationFrame` 循环。                                                                                                                                                                                                                                    |
 | `autoResize`            | `boolean`                  | `true`                                             | 基于 `ResizeObserver` 自动调整实例尺寸。若为 `false`，你必须手动调用 `.resize()`。                                                                                                                                                                                              |
@@ -204,7 +204,7 @@ gsap.ticker.lagSmoothing(0);
 | `prevent`               | `function`                 | `undefined`                                        | 根据事件所经过的元素，手动阻止滚动被平滑处理。若返回 `true`，该滚动将不被平滑化。示例：`(node) =>  node.classList.contains('cookie-modal')`。                                                                                                                                |
 | `respectReducedMotion`  | `boolean`                  | `true`                                             | 尊重用户的 `prefers-reduced-motion` 设置：禁用平滑效果，程序化滚动即时完成，同时滚动仍在主线程上运行（[参见"减弱动效"](#减弱动效)）。                                                                                                                                       |
 | `smoothWheel`           | `boolean`                  | `true`                                             | 平滑由 `wheel` 事件触发的滚动。                                                                                                                                                                                                                                               |
-| `stopInertiaOnNavigate` | `boolean`                  | `false`                                            | 若为 `true`，Lenis 会在点击站内链接时停止惯性滚动。                                                                                                                                                                                                                           |
+| `stopInertiaOnNavigate` | `boolean`                  | `false`                                            | 若为 `true`，Lenis 会在点击站内链接时停止惯性滚动。其他方式的跳转请调用 [`reset()`](#方法)。                                                                                                                                                                                                                           |
 | `syncTouch`             | `boolean`                  | `false`                                            | 在允许滚动同步的同时模拟触摸设备的滚动（在 iOS<16 上可能不稳定）。                                                                                                                                                                                                          |
 | `syncTouchLerp`         | `number`                   | `0.075`                                            | `syncTouch` 惯性阶段所应用的 lerp。                                                                                                                                                                                                                                         |
 | `touchInertiaExponent`  | `number`                   | `1.7`                                              | 控制 syncTouch 惯性的强度。                                                                                                                                                                                                                                                  |
@@ -217,7 +217,7 @@ gsap.ticker.lagSmoothing(0);
 <!-- `target`：要到达的目标
 - `number`：以像素为单位的滚动值
 - `string`：CSS 选择器或关键字（`top`、`left`、`start`、`bottom`、`right`、`end`）
-- `HTMLElement`：DOM 元素
+- `Element`：DOM 元素（HTML 或 SVG）
 
 <br/>
 
@@ -238,8 +238,9 @@ gsap.ticker.lagSmoothing(0);
 | `animatedScroll`        | `number`          | 当前滚动值                                        |
 | `className` (getter)    | `string`          | `rootElement` 的 className                         |
 | `dimensions`            | `object`          | Dimensions 实例                                    |
-| `direction`             | `number`          | `1`：向上滚动，`-1`：向下滚动                      |
+| `direction`             | `number`          | `1`：向下滚动，`-1`：向上滚动                      |
 | `isHorizontal` (getter) | `boolean`         | 实例是否为水平方向                                 |
+| `isLocked` (getter)     | `boolean`         | 手势是否被阻止，可能来自 `lock()` 或 `scrollTo(target, { lock: true })` |
 | `isScrolling` (getter)  | `boolean, string` | 滚动是否正在被动画化，取值 `smooth`、`native` 或 `false` |
 | `isStopped` (getter)    | `boolean`         | 用户是否应被禁止滚动                               |
 | `lastVelocity`          | `number`          | 上一次的滚动速度                                   |
@@ -260,10 +261,12 @@ gsap.ticker.lagSmoothing(0);
 | 方法                        | 说明                                          | 参数                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 |-----------------------------|-----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `destroy()`                 | 销毁实例并移除所有事件。                       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `lock()` / `unlock()`       | 阻止 / 恢复滚轮与触摸手势。与 `stop()` 不同，页面仍可滚动：`scrollTo` 和原生滚动（键盘、滚动条）照常工作。 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `on(id, function)`          | `id` 可为下列任意[实例事件](#事件)，用于监听。 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `raf(time)`                 | 必须每帧调用，供内部使用。                     | `time`：以毫秒为单位                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `reset()`                   | 在当前停留的位置停止滚动动画，并把 Lenis 同步到页面。在别的东西滚动页面之前调用它，例如客户端路由跳转时。 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `resize()`                  | 计算内部尺寸，当 `autoResize` 为 `false` 时必须使用。 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `scrollTo(target, options)` | 滚动到目标位置。                               | `target`：要到达的目标<ul><li>`number`：以像素为单位的滚动值</li><li>`string`：CSS 选择器或关键字（`top`、`left`、`start`、`bottom`、`right`、`end`）</li><li>`HTMLElement`：DOM 元素</li></ul>`options`<ul><li>`offset`(`number`)：等同于 [`scroll-padding-top`](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-padding-top)</li><li>`lerp`(`number`)：动画插值强度</li><li>`duration`(`number`)：动画时长（单位：秒）</li><li>`easing`(`function`)：动画缓动函数</li><li>`immediate`(`boolean`)：忽略 duration、easing 和 lerp</li><li>`lock`(`boolean`)：是否阻止用户滚动，直到抵达目标位置</li><li>`force`(`boolean`)：即使实例已停止也要到达目标</li><li>`onComplete`(`function`)：抵达目标位置时调用</li><li>`userData`(`object`)：该对象会随 `scroll` 事件一并传递</li></ul> |
+| `scrollTo(target, options)` | 滚动到目标位置。                               | `target`：要到达的目标<ul><li>`number`：以像素为单位的滚动值</li><li>`string`：CSS 选择器或关键字（`top`、`left`、`start`、`bottom`、`right`、`end`）</li><li>`Element`：DOM 元素（HTML 或 SVG）</li></ul>`options`<ul><li>`offset`(`number`)：等同于 [`scroll-padding-top`](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-padding-top)</li><li>`lerp`(`number`)：动画插值强度</li><li>`duration`(`number`)：动画时长（单位：秒）</li><li>`easing`(`function`)：动画缓动函数</li><li>`immediate`(`boolean`)：忽略 duration、easing 和 lerp</li><li>`lock`(`boolean`)：是否阻止用户滚动，直到抵达目标位置。它无法中断已经开始的原生触摸滚动（未启用 `syncTouch` 的触摸）：这时手指会赢，滚动被取消，`onComplete` 也不会被调用。想要始终生效的锁定请启用 `syncTouch`</li><li>`force`(`boolean`)：即使实例已停止也要到达目标</li><li>`onComplete`(`function`)：抵达目标位置时调用</li><li>`userData`(`object`)：该对象会随 `scroll` 事件一并传递</li></ul> |
 | `start()`                   | 恢复滚动                                       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `stop()`                    | 暂停滚动                                       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             }
 
@@ -292,6 +295,23 @@ const lenis = new Lenis({
 ```
 
 它会自动检测嵌套的可滚动元素，并让它们以原生方式滚动。不过这可能带来性能问题，因为 Lenis 需要在每次滚动事件时检查 DOM 树。如果你遇到性能问题，请改用 `data-lenis-prevent`。
+
+#### 平滑嵌套滚动
+
+要让嵌套的可滚动元素也平滑滚动，可以使用 `allowNestedScroll: 'smooth'`：
+
+```js
+const lenis = new Lenis({
+  allowNestedScroll: 'smooth',
+})
+```
+
+在嵌套可滚动元素上的第一次滚轮（或启用 `syncTouch` 时的触摸）会以相同的配置给它挂载一个 Lenis 实例，而这一次手势就已经是平滑的。它内部的嵌套元素也按同样方式处理。当它滚动到底时，滚动会像 `overscroll` 那样继续传递到页面。被接管的实例由父级的 `raf` 驱动，随父级一起销毁，其元素离开 DOM 时也会销毁。可以通过 `Lenis.get(element)` 拿到它。
+
+- 带有 `data-lenis-prevent`（在自身或祖先上）或被 `prevent` 匹配到的元素保持原生滚动，表单字段和 `contenteditable` 元素也一样。
+- 已经拥有自己 Lenis 实例的元素不会被再次接管。
+- 两个轴向都可滚动的元素只会被平滑处理垂直方向，其水平滚动保持原生。
+- `virtualScroll` 回调和页面级选项（`infinite`、`anchors`、`autoToggle`、`stopInertiaOnNavigate`）仍留在你创建的那个实例上。
 
 #### 使用 HTML 属性
 
